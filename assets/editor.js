@@ -38,22 +38,51 @@ const modal = $('#modal'), mbody = $('#mbody');
 $('#mclose').onclick = () => modal.hidden = true;
 modal.onclick = e => { if (e.target === modal) modal.hidden = true; };
 
-async function pickCover(nominee, after) {
-  modal.hidden = false; mbody.replaceChildren(el('p', { className: 'muted', textContent: 'Carregando capas…' }));
-  try {
-    if (!nominee.gameId) {
-      const r = await api({ action: 'search', q: nominee.name });
-      if (!r.games.length) throw new Error('Jogo não encontrado no SteamGridDB.');
-      nominee.gameId = r.games[0].id;
-    }
-    const { grids } = await api({ action: 'grids', gameId: nominee.gameId });
-    if (!grids.length) throw new Error('Nenhuma capa encontrada.');
-    mbody.replaceChildren(...grids.map(g => {
-      const img = el('img', { src: g.thumb, loading: 'lazy', alt: '' });
-      img.onclick = () => { nominee.img = g.url; modal.hidden = true; after(); dirty(); };
-      return img;
-    }));
-  } catch (e) { mbody.replaceChildren(el('p', { className: 'err', textContent: e.message })); }
+// Modal: busca o jogo no SteamGridDB, lista os resultados e mostra as capas do jogo escolhido.
+function pickCover(nominee, after) {
+  modal.hidden = false;
+  const input = el('input', { value: nominee.name, placeholder: 'Nome do jogo no SteamGridDB', className: 'search' });
+  const games = el('div', { className: 'gamelist' });
+  const grid = el('div', { className: 'grids' });
+  mbody.replaceChildren(input, games, grid);
+  const msg = (text, cls = 'muted') => grid.replaceChildren(el('p', { className: cls, textContent: text }));
+
+  async function showGrids(game) {
+    nominee.gameId = game.id;
+    games.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.id == game.id));
+    msg('Carregando capas…');
+    try {
+      const { grids } = await api({ action: 'grids', gameId: game.id });
+      if (!grids.length) { msg('Nenhuma capa para esse jogo. Escolha outro resultado acima.', 'err'); return false; }
+      grid.replaceChildren(...grids.map(g => {
+        const img = el('img', { src: g.thumb, loading: 'lazy', alt: '' });
+        img.onclick = () => { nominee.img = g.url; modal.hidden = true; after(); dirty(); };
+        return img;
+      }));
+      return true;
+    } catch (e) { msg(e.message, 'err'); return false; }
+  }
+  async function search() {
+    if (input.value.trim().length < 2) return;
+    msg('Buscando…');
+    try {
+      const r = await api({ action: 'search', q: input.value });
+      if (!r.games.length) { games.replaceChildren(); return msg('Nenhum jogo encontrado.', 'err'); }
+      games.replaceChildren(...r.games.map(g => {
+        const b = el('button', { type: 'button', className: 'btn', textContent: g.name });
+        b.dataset.id = g.id; b.onclick = () => showGrids(g);
+        return b;
+      }));
+      msg('Escolha o jogo acima.');
+      // Abre o jogo já escolhido; senão o primeiro resultado que tiver capas.
+      const cur = r.games.find(g => g.id === nominee.gameId);
+      if (cur) return showGrids(cur);
+      for (const g of r.games.slice(0, 4)) if (await showGrids(g)) return;
+    } catch (e) { msg(e.message, 'err'); }
+  }
+  let t; input.oninput = () => { clearTimeout(t); t = setTimeout(search, 400); };
+  input.onkeydown = e => { if (e.key === 'Enter') { clearTimeout(t); search(); } };
+  search();
 }
 
 // ---- busca de jogo ----

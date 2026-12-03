@@ -44,6 +44,8 @@ input:focus{outline:2px solid var(--gold2);border-color:transparent}
 .results button:hover{background:#1a1f45}
 .modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:20;padding:1rem}
 .modal .card{width:min(900px,100%);max-height:88vh;overflow:auto;margin:0;background:#0b0e22}
+#mbody .search{width:100%;margin-top:.8rem}
+.gamelist{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.7rem}.gamelist .btn{padding:.35rem .7rem;font-size:.85rem}.gamelist .on{border-color:var(--gold);color:var(--gold)}
 .grids{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.7rem;margin-top:1rem}
 .grids img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid transparent}.grids img:hover{border-color:var(--gold)}
 /* apresentação */

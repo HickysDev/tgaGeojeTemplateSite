@@ -28,12 +28,15 @@ switch ($in['action'] ?? '') {
     case 'grids':
         $id = (int)($in['gameId'] ?? 0);
         if ($id <= 0) out(['grids' => []]);
-        $r = sgdb("/grids/game/$id?dimensions=600x900,342x482&types=static&nsfw=false&humor=false")
-          ?: sgdb("/grids/game/$id?types=static&nsfw=false&humor=false");
-        if (!$r) out(['error' => 'Falha ao consultar o SteamGridDB.'], 502);
         $grids = [];
-        foreach (array_slice($r['data'] ?? [], 0, 30) as $g) {
-            if (safe_img($g['url'] ?? '')) $grids[] = ['url' => $g['url'], 'thumb' => safe_img($g['thumb'] ?? '') ?: $g['url']];
+        // Primeiro só capas verticais; se não houver nenhuma, aceita qualquer arte estática.
+        foreach (["?dimensions=600x900,342x482&", "?"] as $q) {
+            $r = sgdb("/grids/game/$id{$q}types=static&nsfw=false&humor=false");
+            if (!$r) out(['error' => 'Falha ao consultar o SteamGridDB.'], 502);
+            foreach (array_slice($r['data'] ?? [], 0, 30) as $g) {
+                if (safe_img($g['url'] ?? '')) $grids[] = ['url' => $g['url'], 'thumb' => safe_img($g['thumb'] ?? '') ?: $g['url']];
+            }
+            if ($grids) break;
         }
         out(['grids' => $grids]);
 }

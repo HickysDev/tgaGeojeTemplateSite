@@ -23,7 +23,7 @@ $boot = ['id' => (int)$show['id'], 'title' => $show['title'], 'data' => json_dec
 
 <div id="modal" class="modal" hidden><div class="card">
   <div class="row between"><h3 id="mtitle">Escolher capa</h3><button class="btn" id="mclose">Fechar</button></div>
-  <div id="mbody" class="grids"></div>
+  <div id="mbody"></div>
 </div></div>
 
 <script>window.BOOT = <?= json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
