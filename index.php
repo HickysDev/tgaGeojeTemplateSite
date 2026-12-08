@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/lib.php';
+require_once __DIR__ . '/lib.php';
 if (user()) { require __DIR__ . '/dashboard.php'; exit; } // logado: a própria raiz é o painel
 
 $err = '';

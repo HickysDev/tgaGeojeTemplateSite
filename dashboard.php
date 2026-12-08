@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/lib.php';
+require_once __DIR__ . '/lib.php';
 $u = require_login();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
