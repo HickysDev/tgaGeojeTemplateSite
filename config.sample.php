@@ -7,3 +7,6 @@ const INVITE_CODE = 'TGA2025';
 
 const DB_FILE = __DIR__ . '/data/tga.sqlite';
 
+
+// Opcional: chave gratuita do TMDB (themoviedb.org) para buscar capas de filmes no tipo Oscar.
+// const TMDB_KEY = '';
