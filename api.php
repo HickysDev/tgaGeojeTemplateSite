@@ -51,8 +51,16 @@ switch ($_POST['action'] ?? ($in['action'] ?? '')) {
             if (!defined('TMDB_KEY') || TMDB_KEY === '') out(['error' => 'Busca de filmes não configurada. Use "Enviar minha capa".'], 503);
             $r = tmdb('/search/multi?language=pt-BR&query=' . rawurlencode($q));
             if (!$r) out(['error' => 'Falha ao consultar o TMDB.'], 502);
+            // a busca em inglês completa a em português (o nome pode estar em qualquer um dos dois)
+            $en = tmdb('/search/multi?language=en-US&query=' . rawurlencode($q));
+            $all = array_merge($r['results'] ?? [], $en['results'] ?? []);
+            $seen = [];
             // filmes têm id positivo; pessoas (atores e atrizes) usam o id negativo
-            $hits = array_values(array_filter($r['results'] ?? [], fn($g) => in_array($g['media_type'] ?? '', ['movie', 'person'], true)));
+            $hits = array_values(array_filter($all, function ($g) use (&$seen) {
+                $k = ($g['media_type'] ?? '') . ($g['id'] ?? '');
+                if (!in_array($g['media_type'] ?? '', ['movie', 'person'], true) || isset($seen[$k])) return false;
+                return $seen[$k] = true;
+            }));
             $games = array_map(fn($g) => ($g['media_type'] === 'person')
                 ? ['id' => -(int)$g['id'], 'name' => ($g['name'] ?? '') . ' (ator/atriz)']
                 : ['id' => (int)$g['id'], 'name' => ($g['title'] ?? '') . (!empty($g['release_date']) ? ' (' . substr($g['release_date'], 0, 4) . ')' : '')], array_slice($hits, 0, 10));
@@ -73,6 +81,18 @@ switch ($_POST['action'] ?? ($in['action'] ?? '')) {
             $games[] = ['id' => (int)$m['id'], 'name' => ($m['title'] ?? '') . (!empty($m['release_date']) ? ' (' . substr($m['release_date'], 0, 4) . ')' : ''), 'thumb' => 'https://image.tmdb.org/t/p/w185' . $m['poster_path']];
         }
         out(['games' => $games]);
+
+    case 'popular_games':
+        $ch = curl_init('https://store.steampowered.com/api/featuredcategories?cc=br&l=portuguese');
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10]);
+        $j = json_decode((string)curl_exec($ch), true); curl_close($ch);
+        $games = [];
+        foreach (array_merge($j['top_sellers']['items'] ?? [], $j['specials']['items'] ?? []) as $g) {
+            $id = (int)($g['id'] ?? 0);
+            if ($id && ($g['type'] ?? 0) === 0 && empty($games[$id]) && !empty($g['name'])) $games[$id] = ['id' => $id, 'name' => $g['name'], 'thumb' => "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/$id/library_600x900.jpg", 'alt' => "https://cdn.cloudflare.steamstatic.com/steam/apps/$id/header.jpg"];
+        }
+        if (!$games) out(['error' => 'Falha ao consultar a Steam.'], 502);
+        out(['games' => array_slice(array_values($games), 0, 20)]);
 
     case 'grids':
         $id = (int)($in['gameId'] ?? 0);

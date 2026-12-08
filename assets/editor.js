@@ -246,21 +246,32 @@ function pickCover(nominee, after, add = false) {
   }
   // sem nada digitado, mostra os filmes populares para não deixar a tela vazia
   async function popular() {
-    games.replaceChildren(); wait('Carregando filmes populares…');
+    games.replaceChildren(); wait('Carregando ' + T.plural + ' populares…');
     try {
-      const r = await api({ action: 'popular', source: T.source });
+      const r = await api({ action: T.source === 'tmdb' ? 'popular' : 'popular_games', source: T.source });
       if (input.value.trim().length >= 2 || !r.games.length) return msg('');
       grid.replaceChildren(el('p', { className: 'muted', textContent: 'Populares agora — escolha um ou pesquise acima.' }), ...r.games.map(g => {
         const img = el('img', { src: g.thumb, loading: 'lazy', alt: g.name, title: g.name, className: 'ld' });
-        img.onload = img.onerror = () => img.classList.remove('ld');
+        img.onload = () => img.classList.remove('ld');
+        img.onerror = () => { if (g.alt && img.src !== g.alt) img.src = g.alt; else img.classList.remove('ld'); };
         const tile = el('div', { className: 'gtile' }, img, el('small', { textContent: g.name }));
-        tile.onclick = () => { games.replaceChildren(el('button', { type: 'button', className: 'btn on', textContent: g.name })); showGrids(g); };
+        tile.onclick = async () => {
+          games.replaceChildren(el('button', { type: 'button', className: 'btn on', textContent: g.name }));
+          if (T.source === 'tmdb') return showGrids(g);
+          // popular da Steam: acha o jogo no SteamGridDB pelo nome
+          wait('Carregando capas…');
+          try {
+            const s = await api({ action: 'search', q: g.name, source: T.source });
+            if (!s.games.length) return msg('Esse jogo não está no SteamGridDB. Pesquise outro acima.', 'err');
+            showGrids({ id: s.games[0].id, name: g.name });
+          } catch (e) { msg(e.message, 'err'); }
+        };
         return tile;
       }));
     } catch (e) { msg(e.message, 'err'); }
   }
   async function search() {
-    if (input.value.trim().length < 2) return T.source === 'tmdb' ? popular() : undefined;
+    if (input.value.trim().length < 2) return popular();
     wait('Buscando…');
     try {
       const r = await api({ action: 'search', q: input.value, source: T.source });
