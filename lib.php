@@ -71,7 +71,7 @@ function show_types(): array {
         'tga' => ['label' => 'TGA', 'noun' => 'jogo', 'plural' => 'jogos', 'source' => 'sgdb', 'sample' => 'Melhor Jogo',
             'cats' => ['Melhor Narrativa', 'Direção de Arte', 'Melhor Indie', 'Melhor Gameplay', 'Melhor Trilha Sonora', 'Decepção do Ano', 'Surpresa do Ano', 'Jogo do Ano']],
         'oscar' => ['label' => 'Oscar', 'noun' => 'filme', 'plural' => 'filmes', 'source' => 'tmdb', 'sample' => 'Melhor Filme',
-            'cats' => ['Melhor Filme', 'Melhor Direção', 'Melhor Ator', 'Melhor Atriz', 'Melhor Roteiro Original', 'Melhor Fotografia', 'Melhor Trilha Sonora', 'Melhor Animação', 'Melhor Filme Internacional']],
+            'cats' => ['Pior Filme', 'Maior Decepção', 'Melhor Surpresa', 'Melhor Terror', 'Melhor Comédia', 'Melhor Drama', 'Melhor Suspense', 'Melhor Atriz Coadjuvante', 'Melhor Ator Coadjuvante', 'Melhor Atriz', 'Melhor Ator', 'Melhor Filme do Ano']],
     ];
 }
 function clean_type($t): string { return is_string($t) && isset(show_types()[$t]) ? $t : 'tga'; }
