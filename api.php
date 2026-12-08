@@ -70,9 +70,18 @@ switch ($_POST['action'] ?? ($in['action'] ?? '')) {
         if (src() === 'tmdb') {
             $r = $id < 0 ? tmdb('/person/' . -$id . '/images') : tmdb("/movie/$id/images?include_image_language=pt,en,null");
             if (!$r) out(['error' => 'Falha ao consultar o TMDB.'], 502);
-            foreach (array_slice($r[$id < 0 ? 'profiles' : 'posters'] ?? [], 0, 30) as $g) {
+            foreach (array_slice($r[$id < 0 ? 'profiles' : 'posters'] ?? [], 0, $id < 0 ? 12 : 30) as $g) {
                 $u = 'https://image.tmdb.org/t/p/w500' . ($g['file_path'] ?? '');
                 if (safe_img($u)) $grids[] = ['url' => $u, 'thumb' => 'https://image.tmdb.org/t/p/w185' . $g['file_path']];
+            }
+            if ($id < 0) { // pessoa: depois das fotos, os pôsteres dos filmes mais conhecidos dela
+                $cr = tmdb('/person/' . -$id . '/movie_credits?language=pt-BR');
+                $films = array_filter($cr['cast'] ?? [], fn($m) => !empty($m['poster_path']));
+                usort($films, fn($x, $y) => ($y['vote_count'] ?? 0) <=> ($x['vote_count'] ?? 0));
+                foreach (array_slice($films, 0, 16) as $m) {
+                    $u = 'https://image.tmdb.org/t/p/w500' . $m['poster_path'];
+                    if (safe_img($u)) $grids[] = ['url' => $u, 'thumb' => 'https://image.tmdb.org/t/p/w185' . $m['poster_path']];
+                }
             }
             out(['grids' => $grids]);
         }
