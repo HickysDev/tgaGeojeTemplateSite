@@ -395,3 +395,4 @@ body:hover #close,#close:focus-visible{opacity:.9}
 .pv #close{display:none}
 .film{display:block;font-size:.62em;opacity:.75;margin-top:.3em;font-style:normal}
 h2+.film{font-size:30px;margin:-8px 0 6px}
+.gtile small{display:block;text-align:center;font-size:.8rem;margin-top:.3rem;line-height:1.2;cursor:pointer}.grids .gtile img:not([alt=""]){cursor:pointer}

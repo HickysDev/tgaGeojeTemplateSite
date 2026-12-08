@@ -63,6 +63,17 @@ switch ($_POST['action'] ?? ($in['action'] ?? '')) {
         $games = array_map(fn($g) => ['id' => $g['id'], 'name' => $g['name']], array_slice($r['data'] ?? [], 0, 8));
         out(['games' => $games]);
 
+    case 'popular':
+        if (src() !== 'tmdb' || !defined('TMDB_KEY') || TMDB_KEY === '') out(['games' => []]);
+        $r = tmdb('/movie/popular?language=pt-BR&region=BR');
+        if (!$r) out(['error' => 'Falha ao consultar o TMDB.'], 502);
+        $games = [];
+        foreach (array_slice($r['results'] ?? [], 0, 20) as $m) {
+            if (empty($m['poster_path'])) continue;
+            $games[] = ['id' => (int)$m['id'], 'name' => ($m['title'] ?? '') . (!empty($m['release_date']) ? ' (' . substr($m['release_date'], 0, 4) . ')' : ''), 'thumb' => 'https://image.tmdb.org/t/p/w185' . $m['poster_path']];
+        }
+        out(['games' => $games]);
+
     case 'grids':
         $id = (int)($in['gameId'] ?? 0);
         if ($id === 0 || ($id < 0 && src() !== 'tmdb')) out(['grids' => []]);
