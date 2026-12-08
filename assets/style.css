@@ -397,3 +397,4 @@ body:hover #close,#close:focus-visible{opacity:.9}
 h2+.film{font-size:30px;margin:-8px 0 6px}
 .gtile small{display:block;text-align:center;font-size:.8rem;margin-top:.3rem;line-height:1.2;cursor:pointer}.grids .gtile img:not([alt=""]){cursor:pointer}
 .preview .grids{align-self:stretch;width:100%;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.preview .grids img{box-shadow:0 2px 8px #0004;object-fit:cover}
+@media(max-width:700px){.mbar{flex-wrap:wrap}.mbar .search{flex:1 1 100%}.mbar .btn{flex:1 1 auto}}
