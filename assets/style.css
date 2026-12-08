@@ -145,6 +145,52 @@ body:hover #ctrl,#ctrl:hover{opacity:.9}
 .theme-constel .s-win h2{color:#ffcf70}
 .theme-constel .badge{border:0;padding:0}
 
+/* ===== estilo Noir: cinema em preto e branco, tarja de tela larga ===== */
+#stage.theme-noir{--hf:'Cinzel','Playfair Display',serif;--bf:'Playfair Display',Georgia,serif;--fg:#f2f2f2;--acc:#d8d8d8;--acc2:#b9b9b9;
+  background:radial-gradient(ellipse at 50% 45%,#2c2c2c 0,#0b0b0b 62%,#000)}
+.theme-noir:before,.theme-noir:after{content:"";position:absolute;left:0;right:0;height:60px;background:#000;z-index:2;pointer-events:none}
+.theme-noir:before{top:0;border-bottom:1px solid #ffffff2e}.theme-noir:after{bottom:0;border-top:1px solid #ffffff2e}
+.theme-noir .slide{padding:76px 160px}
+.theme-noir .slide h1,.theme-noir .slide h2,.theme-noir .slide h3{font-weight:700;letter-spacing:.04em}
+.theme-noir .s-title h1{font-size:140px}.theme-noir .s-cat h2{font-size:120px}
+.theme-noir .gold-line{height:1px;background:#d8d8d8}.theme-noir .gold-line:after{border-radius:50%}
+.theme-noir .pcover{border:2px solid #f2f2f2;outline:1px solid #ffffff55;outline-offset:10px;filter:grayscale(1) contrast(1.05);box-shadow:0 20px 60px #000}
+.theme-noir .s-win .pcover.big{filter:none;box-shadow:0 0 140px #ffffff44,0 30px 60px #000}
+.theme-noir .s-win h2{font-style:italic;font-weight:400}.theme-noir .badge{letter-spacing:.12em}
+
+/* ===== estilo Neon: sintetizador, grade em perspectiva e brilho ===== */
+#stage.theme-neon{--hf:'Orbitron',Montserrat,sans-serif;--bf:Montserrat,system-ui,sans-serif;--fg:#fff;--acc:#ff2bd6;--acc2:#19e6ff;
+  background:radial-gradient(ellipse at 50% 100%,#6a1b9a55 0,transparent 60%),linear-gradient(#0d0221 0,#1b0540 62%,#2a0a5e)}
+.theme-neon:before{content:"";position:absolute;left:-50%;right:-50%;bottom:0;height:460px;z-index:0;pointer-events:none;transform:perspective(380px) rotateX(62deg);transform-origin:50% 100%;
+  background:repeating-linear-gradient(90deg,#ff2bd6cc 0 3px,transparent 3px 90px),repeating-linear-gradient(0deg,#ff2bd6cc 0 3px,transparent 2px 70px);-webkit-mask:linear-gradient(transparent,#000 45%);mask:linear-gradient(transparent,#000 45%)}
+.theme-neon .slide{z-index:1}
+.theme-neon .slide h1,.theme-neon .slide h2,.theme-neon .slide h3{font-weight:800;letter-spacing:.02em;text-shadow:0 0 18px #ff2bd699,0 0 60px #ff2bd655}
+.theme-neon .s-title h1{font-size:128px}.theme-neon .s-cat h2{font-size:104px}.theme-neon .s-noms h3,.theme-neon .s-sum h3{font-size:66px}.theme-neon .s-win h2{font-size:76px}
+.theme-neon .s-title p,.theme-neon .s-cat small,.theme-neon .s-noms small,.theme-neon .badge{font-family:var(--bf);font-style:normal;font-weight:600;color:#19e6ff;text-shadow:0 0 14px #19e6ff88}
+.theme-neon .gold-line{background:#19e6ff;box-shadow:0 0 18px #19e6ff}.theme-neon .gold-line:after{background:#19e6ff;box-shadow:0 0 14px #19e6ff}
+.theme-neon .pcover{border:3px solid #19e6ff;outline:0;border-radius:10px;box-shadow:0 0 36px #19e6ff77,0 0 90px #ff2bd644}
+.theme-neon figcaption{font-family:var(--bf);font-style:normal;font-weight:600}
+.theme-neon .s-win .drum{font-style:normal;color:#19e6ff;text-shadow:0 0 30px #19e6ffaa}
+.theme-neon .s-win .pcover.big{border-color:#ff2bd6;box-shadow:0 0 120px #ff2bd699,0 0 40px #ff2bd6}
+.theme-neon .badge{border-color:#19e6ff;box-shadow:0 0 18px #19e6ff55}
+
+/* ===== estilo Papel: jornal claro, tinta e filete vermelho ===== */
+#stage.theme-papel{--hf:'Playfair Display',Georgia,serif;--bf:Montserrat,system-ui,sans-serif;--fg:#1d1a16;--acc:#b3261e;--acc2:#7a2a24;--mut:#7a2a24;
+  background:radial-gradient(ellipse at 50% 40%,#f8f1e1 0,#eadfc6 100%)}
+.theme-papel:before{content:"";position:absolute;inset:40px;border:3px double #1d1a16;pointer-events:none;z-index:2}
+.theme-papel .slide{padding:90px 190px}
+.theme-papel .slide h1,.theme-papel .slide h2,.theme-papel .slide h3{font-weight:900;line-height:1.02}
+.theme-papel .s-title h1{font-size:160px}.theme-papel .s-cat h2{font-size:130px}
+.theme-papel .gold-line{height:0;border-top:4px double #1d1a16;background:none;width:620px}.theme-papel .gold-line:after{display:none}
+.theme-papel .s-title p,.theme-papel .s-cat small,.theme-papel .s-noms small{color:#b3261e}
+.theme-papel .pcover{border:3px solid #1d1a16;outline:0;background:#00000012;box-shadow:12px 12px 0 #1d1a1626}
+.theme-papel figcaption{color:#1d1a16}.theme-papel .sum-grid figcaption{color:#1d1a16}
+.theme-papel .s-win .drum{color:#b3261e}
+.theme-papel .s-win .pcover.big{box-shadow:18px 18px 0 #b3261e}
+.theme-papel .badge{border:2px solid #b3261e;color:#b3261e;font-style:normal;font-weight:700}
+#stage.has-bg.theme-papel .slide{--fg:#fff}#stage.has-bg.theme-papel .slide h1,#stage.has-bg.theme-papel .slide h2,#stage.has-bg.theme-papel .slide h3,#stage.has-bg.theme-papel figcaption{color:#fff}
+#stage.has-bg.theme-papel:before{border-color:#fff}
+
 /* personalização por apresentação (sobrepõe o estilo escolhido) */
 #stage.has-font .slide,#stage.has-font .slide *{font-family:var(--hf)}
 #stage.has-bg .slide{background:none}

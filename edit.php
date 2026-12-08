@@ -30,7 +30,10 @@ $boot = ['id' => (int)$show['id'], 'title' => $show['title'], 'data' => $sd, 'cs
     <div class="f"><span>Tema</span><div class="themes" id="themes">
       <button type="button" class="th" data-v="gala"><i style="background:#3a0d14"></i>Gala</button>
       <button type="button" class="th" data-v="retro"><i style="background:#e8503a"></i>Retrospectiva</button>
-      <button type="button" class="th" data-v="constel"><i style="background:#0b1030"></i>Constelação</button></div></div>
+      <button type="button" class="th" data-v="constel"><i style="background:#0b1030"></i>Constelação</button>
+      <button type="button" class="th" data-v="noir"><i style="background:radial-gradient(#3a3a3a,#050505)"></i>Noir</button>
+      <button type="button" class="th" data-v="neon"><i style="background:linear-gradient(#1b0540,#ff2bd6)"></i>Neon</button>
+      <button type="button" class="th" data-v="papel"><i style="background:#f3ead8;box-shadow:inset 0 0 0 3px #b3261e55"></i>Papel</button></div></div>
     <div class="f"><label for="s-font">Fonte</label><select id="s-font"><option value="">Do estilo escolhido</option><?php foreach (tga_fonts() as $k => $v) echo '<option value="', e($k), '">', e($v), '</option>'; ?></select></div>
     <div class="f2">
       <div class="f"><label for="s-align">Alinhamento</label><select id="s-align"><option value="">Do estilo</option><option value="left">Esquerda</option><option value="center">Centro</option><option value="right">Direita</option></select></div>

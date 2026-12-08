@@ -21,7 +21,7 @@ const pvData = d => ({ year: d.year, theme: d.theme, style: d.style, categories:
 if (PV) data = pvData(data);
 function applyStyle() {
   const sty = data.style || {};
-  stage.className = 'theme-' + (['gala', 'retro', 'constel'].includes(data.theme) ? data.theme : 'gala')
+  stage.className = 'theme-' + (['gala', 'retro', 'constel', 'noir', 'neon', 'papel'].includes(data.theme) ? data.theme : 'gala')
     + (sty.align ? ' al-' + sty.align : '') + (sty.layout ? ' lay-' + sty.layout : '') + (sty.bg ? ' has-bg' : '') + (sty.font ? ' has-font' : '');
   stage.style.cssText = stage.style.transform ? `transform:${stage.style.transform}` : '';
   if (sty.font) { stage.style.setProperty('--hf', `'${sty.font}', serif`); stage.style.setProperty('--bf', `'${sty.font}', sans-serif`); }

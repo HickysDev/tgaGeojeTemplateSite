@@ -130,7 +130,7 @@ function drop_bg(string $path): void {
 }
 
 function clean_show(array $in): array {
-    $theme = in_array($in['theme'] ?? '', ['gala', 'retro', 'constel'], true) ? $in['theme'] : 'gala';
+    $theme = in_array($in['theme'] ?? '', ['gala', 'retro', 'constel', 'noir', 'neon', 'papel'], true) ? $in['theme'] : 'gala';
     $out = ['year' => mb_substr((string)($in['year'] ?? date('Y')), 0, 10), 'type' => clean_type($in['type'] ?? null), 'theme' => $theme, 'style' => clean_style($in['style'] ?? null), 'categories' => []];
     foreach (array_slice($in['categories'] ?? [], 0, 40) as $c) {
         $nom = [];
