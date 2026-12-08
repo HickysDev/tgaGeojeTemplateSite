@@ -126,7 +126,7 @@ function pickCover(nominee, after, add = false) {
   modal.querySelectorAll('.preview').forEach(n => n.remove());
   modal.hidden = false;
   $('#mtitle').textContent = add ? 'Adicionar ' + T.noun : 'Escolher capa';
-  const input = el('input', { value: add ? '' : nominee.name, placeholder: 'Nome do ' + T.noun + (T.source === 'tmdb' ? ' no TMDB' : ' no SteamGridDB'), className: 'search' });
+  const input = el('input', { value: add ? '' : nominee.name, placeholder: 'Nome do ' + T.noun + (T.source === 'tmdb' ? ', ator ou atriz no TMDB' : ' no SteamGridDB'), className: 'search' });
   const games = el('div', { className: 'gamelist' });
   const grid = el('div', { className: 'grids' });
   const bar = el('div', { className: 'mbar' }, input);
@@ -165,7 +165,7 @@ function pickCover(nominee, after, add = false) {
 
   async function showGrids(game) {
     nominee.gameId = game.id;
-    if (add) nominee.name = game.name;
+    if (add) nominee.name = game.name.replace(' (ator/atriz)', '');
     games.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.id == game.id));
     wait('Carregando capas…');
     try {

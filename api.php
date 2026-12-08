@@ -49,9 +49,13 @@ switch ($_POST['action'] ?? ($in['action'] ?? '')) {
         if (mb_strlen($q) < 2) out(['games' => []]);
         if (src() === 'tmdb') {
             if (!defined('TMDB_KEY') || TMDB_KEY === '') out(['error' => 'Busca de filmes não configurada. Use "Enviar minha capa".'], 503);
-            $r = tmdb('/search/movie?language=pt-BR&query=' . rawurlencode($q));
+            $r = tmdb('/search/multi?language=pt-BR&query=' . rawurlencode($q));
             if (!$r) out(['error' => 'Falha ao consultar o TMDB.'], 502);
-            $games = array_map(fn($g) => ['id' => (int)$g['id'], 'name' => ($g['title'] ?? '') . (!empty($g['release_date']) ? ' (' . substr($g['release_date'], 0, 4) . ')' : '')], array_slice($r['results'] ?? [], 0, 8));
+            // filmes têm id positivo; pessoas (atores e atrizes) usam o id negativo
+            $hits = array_values(array_filter($r['results'] ?? [], fn($g) => in_array($g['media_type'] ?? '', ['movie', 'person'], true)));
+            $games = array_map(fn($g) => ($g['media_type'] === 'person')
+                ? ['id' => -(int)$g['id'], 'name' => ($g['name'] ?? '') . ' (ator/atriz)']
+                : ['id' => (int)$g['id'], 'name' => ($g['title'] ?? '') . (!empty($g['release_date']) ? ' (' . substr($g['release_date'], 0, 4) . ')' : '')], array_slice($hits, 0, 10));
             out(['games' => $games]);
         }
         $r = sgdb('/search/autocomplete/' . rawurlencode($q));
@@ -61,12 +65,12 @@ switch ($_POST['action'] ?? ($in['action'] ?? '')) {
 
     case 'grids':
         $id = (int)($in['gameId'] ?? 0);
-        if ($id <= 0) out(['grids' => []]);
+        if ($id === 0 || ($id < 0 && src() !== 'tmdb')) out(['grids' => []]);
         $grids = [];
         if (src() === 'tmdb') {
-            $r = tmdb("/movie/$id/images?include_image_language=pt,en,null");
+            $r = $id < 0 ? tmdb('/person/' . -$id . '/images') : tmdb("/movie/$id/images?include_image_language=pt,en,null");
             if (!$r) out(['error' => 'Falha ao consultar o TMDB.'], 502);
-            foreach (array_slice($r['posters'] ?? [], 0, 30) as $g) {
+            foreach (array_slice($r[$id < 0 ? 'profiles' : 'posters'] ?? [], 0, 30) as $g) {
                 $u = 'https://image.tmdb.org/t/p/w500' . ($g['file_path'] ?? '');
                 if (safe_img($u)) $grids[] = ['url' => $u, 'thumb' => 'https://image.tmdb.org/t/p/w185' . $g['file_path']];
             }
