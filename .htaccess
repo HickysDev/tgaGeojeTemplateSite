@@ -2,3 +2,13 @@ Options -Indexes
 <FilesMatch "\.(sqlite|md)$">
 Require all denied
 </FilesMatch>
+
+# URLs sem .php: /edit?id=1, /present?t=..., e o painel na raiz
+RewriteEngine On
+RewriteCond %{THE_REQUEST} ^(GET|HEAD)\s+/+(index|dashboard)\.php[\s?]
+RewriteRule ^ / [R=301,L]
+RewriteCond %{THE_REQUEST} ^(GET|HEAD)\s+/+(edit|present)\.php[\s?]
+RewriteRule ^(edit|present)\.php$ /$1 [R=301,L]
+RewriteRule ^dashboard/?$ / [R=301,L]
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^(edit|present)$ $1.php [L]

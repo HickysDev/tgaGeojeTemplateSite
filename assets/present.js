@@ -184,7 +184,7 @@ addEventListener('keydown', e => {
 document.getElementById('viewport').onclick = e => { (e.clientX < innerWidth * 0.25 ? prev : next)(); };
 document.getElementById('next').onclick = e => { e.stopPropagation(); next(); };
 document.getElementById('prev').onclick = e => { e.stopPropagation(); prev(); };
-document.getElementById('close').onclick = e => { e.stopPropagation(); if (document.fullscreenElement) document.exitFullscreen(); history.length > 1 ? history.back() : (location.href = 'dashboard.php'); };
+document.getElementById('close').onclick = e => { e.stopPropagation(); if (document.fullscreenElement) document.exitFullscreen(); history.length > 1 ? history.back() : (location.href = '/'); };
 document.getElementById('fs').onclick = e => { e.stopPropagation(); fs(); };
 if (!document.documentElement.requestFullscreen) { document.getElementById('fs').hidden = true; const rf = document.getElementById('rotfs'); if (rf) rf.hidden = true; }
 const rotfs = document.getElementById('rotfs');

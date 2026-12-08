@@ -4,7 +4,7 @@ $u = require_login();
 $s = db()->prepare('SELECT id, title, data, token FROM shows WHERE id = ? AND user_id = ?');
 $s->execute([(int)($_GET['id'] ?? 0), $u['id']]);
 $show = $s->fetch();
-if (!$show) { header('Location: dashboard.php'); exit; }
+if (!$show) { header('Location: /'); exit; }
 $sd = json_decode($show['data'], true) ?: [];
 $tipo = show_types()[clean_type($sd['type'] ?? null)];
 $boot = ['id' => (int)$show['id'], 'title' => $show['title'], 'data' => $sd, 'csrf' => csrf(),
@@ -14,17 +14,17 @@ $boot = ['id' => (int)$show['id'], 'title' => $show['title'], 'data' => $sd, 'cs
 <title>Editar — <?= e($show['title']) ?></title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,700;1,400;1,700&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/style.css?v=<?= filemtime(__DIR__ . '/assets/style.css') ?>"></head>
 <body class="space ed" data-tab="cats">
 <header class="bar">
-  <a class="btn" href="dashboard.php">←<span class="hm"> Voltar</span></a>
+  <a class="btn" href="/">←<span class="hm"> Voltar</span></a>
   <input id="title" class="titlein" maxlength="80">
   <input id="year" class="yearin" maxlength="10" title="Ano">
   <span id="status" class="muted"></span>
   <button class="btn" id="save">Salvar</button>
-  <a class="btn gold" id="present" href="present.php?t=<?= e($show['token']) ?>">▶<span class="hm"> Apresentar</span></a>
+  <a class="btn gold" id="present" href="present?t=<?= e($show['token']) ?>">▶<span class="hm"> Apresentar</span></a>
 </header>
 <div class="cab">
 <main class="cmain"><div id="cats"></div><button class="btn" id="addcat">+ Nova categoria</button></main>
 <aside class="cside">
-  <div class="pvbox"><div class="pvwrap ld" id="pvwrap"><iframe id="pv" src="present.php?t=<?= e($show['token']) ?>&amp;pv=1" title="Prévia da apresentação" tabindex="-1"></iframe></div><small class="muted">Prévia ao vivo, com capas de exemplo. Muda a cada ajuste.</small></div>
+  <div class="pvbox"><div class="pvwrap ld" id="pvwrap"><iframe id="pv" src="present?t=<?= e($show['token']) ?>&amp;pv=1" title="Prévia da apresentação" tabindex="-1"></iframe></div><small class="muted">Prévia ao vivo, com capas de exemplo. Muda a cada ajuste.</small></div>
   <section class="card panel" id="custom">
     <h3>Estilo da apresentação</h3>
     <div class="f"><span>Tema</span><div class="themes" id="themes">

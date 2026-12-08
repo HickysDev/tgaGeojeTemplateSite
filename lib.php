@@ -61,7 +61,7 @@ function user(): ?array {
 }
 function require_login(): array {
     $u = user();
-    if (!$u) { header('Location: index.php'); exit; }
+    if (!$u) { header('Location: /'); exit; }
     return $u;
 }
 

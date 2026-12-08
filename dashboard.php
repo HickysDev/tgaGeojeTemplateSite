@@ -5,13 +5,13 @@ $u = require_login();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf($_POST['csrf'] ?? null);
     $act = $_POST['action'] ?? '';
-    if ($act === 'logout') { $_SESSION = []; session_destroy(); header('Location: index.php'); exit; }
+    if ($act === 'logout') { $_SESSION = []; session_destroy(); header('Location: /'); exit; }
     if ($act === 'create') {
         $ty = clean_type($_POST['type'] ?? null);
         $title = mb_substr(trim($_POST['title'] ?? '') ?: show_types()[$ty]['label'] . ' ' . date('Y'), 0, 80);
         $s = db()->prepare('INSERT INTO shows (user_id, title, data, token) VALUES (?, ?, ?, ?)');
         $s->execute([$u['id'], $title, json_encode(default_show(date('Y'), $ty), JSON_UNESCAPED_UNICODE), bin2hex(random_bytes(10))]);
-        header('Location: edit.php?id=' . db()->lastInsertId()); exit;
+        header('Location: /edit?id=' . db()->lastInsertId()); exit;
     }
     if ($act === 'delete') {
         $o = db()->prepare('SELECT data FROM shows WHERE id = ? AND user_id = ?');
@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $s = db()->prepare('DELETE FROM shows WHERE id = ? AND user_id = ?');
         $s->execute([(int)($_POST['id'] ?? 0), $u['id']]);
         if ($oldBg) drop_bg($oldBg);
-        header('Location: dashboard.php'); exit;
+        header('Location: /'); exit;
     }
 }
 $s = db()->prepare('SELECT id, title, token, updated, data FROM shows WHERE user_id = ? ORDER BY id DESC');
@@ -69,14 +69,14 @@ $base = (!empty($_SERVER['HTTPS']) ? 'https' : 'http') . '://' . $_SERVER['HTTP_
     </form>
   </div>
   <?php if (!$shows): ?><p class="muted">Você ainda não criou nenhum. Escolha o tipo (TGA, Oscar…) e clique em “Nova premiação” — já vem com as categorias do tipo.</p><?php endif; ?>
-  <?php foreach ($shows as $i => $sh): $link = $base . '/present.php?t=' . $sh['token']; ?>
+  <?php foreach ($shows as $i => $sh): $link = $base . '/present?t=' . $sh['token']; ?>
     <?php if ($i === 0): ?>
     <section class="hero">
       <div class="tx"><small>Continue de onde parou · <?= e(show_types()[$sh['type']]['label']) ?></small><h3><?= e($sh['title']) ?></h3>
         <div class="stat"><span><?= e(show_stats($sh)) ?></span><span>editado em <?= e($sh['edited']) ?></span></div>
         <div class="acts">
-          <a class="btn gold" href="present.php?t=<?= e($sh['token']) ?>">▶ Apresentar</a>
-          <a class="btn" href="edit.php?id=<?= $sh['id'] ?>">Editar</a>
+          <a class="btn gold" href="present?t=<?= e($sh['token']) ?>">▶ Apresentar</a>
+          <a class="btn" href="edit?id=<?= $sh['id'] ?>">Editar</a>
           <button class="btn" type="button" data-copy="<?= e($link) ?>">Copiar link</button>
           <?php show_menu($sh, $link, false, csrf()); ?>
         </div></div>
@@ -86,8 +86,8 @@ $base = (!empty($_SERVER['HTTPS']) ? 'https' : 'http') . '://' . $_SERVER['HTTP_
     <?php else: ?>
     <div class="mrow">
       <div class="tt"><strong><?= e($sh['title']) ?></strong><small><?= e(show_types()[$sh['type']]['label']) ?> · <?= e(show_stats($sh)) ?> · editado em <?= e($sh['edited']) ?></small></div>
-      <a class="btn sm" href="edit.php?id=<?= $sh['id'] ?>">Editar</a>
-      <a class="btn sm" href="present.php?t=<?= e($sh['token']) ?>">▶ Apresentar</a>
+      <a class="btn sm" href="edit?id=<?= $sh['id'] ?>">Editar</a>
+      <a class="btn sm" href="present?t=<?= e($sh['token']) ?>">▶ Apresentar</a>
       <?php show_menu($sh, $link, true, csrf()); ?>
     </div>
     <?php endif; ?>

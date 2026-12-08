@@ -1,6 +1,6 @@
 <?php
 require __DIR__ . '/lib.php';
-if (user()) { header('Location: dashboard.php'); exit; }
+if (user()) { require __DIR__ . '/dashboard.php'; exit; } // logado: a própria raiz é o painel
 
 $err = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $s->execute([$name, password_hash($pass, PASSWORD_DEFAULT)]);
                 session_regenerate_id(true);
                 $_SESSION['uid'] = (int)db()->lastInsertId();
-                header('Location: dashboard.php'); exit;
+                header('Location: /'); exit;
             } catch (PDOException $ex) { $err = 'Esse usuário já existe.'; }
         }
     } else {
@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($u && password_verify($pass, $u['pass'])) {
             session_regenerate_id(true);
             $_SESSION['uid'] = (int)$u['id'];
-            header('Location: dashboard.php'); exit;
+            header('Location: /'); exit;
         }
         note_fail();
         usleep(500000);
