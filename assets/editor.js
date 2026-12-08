@@ -24,8 +24,6 @@ function dirty() { statusEl.textContent = 'alterações não salvas…'; statusE
 // prévia ao vivo: a miniatura é a própria apresentação (present.php?pv=1) recebendo os dados
 const pv = $('#pv');
 function pvSend() { if (pv.contentWindow) pv.contentWindow.postMessage({ tgaPreview: 1, title: titleEl.value, data }, location.origin); }
-const pvFit = () => { const w = $('#pvwrap').clientWidth; if (w) $('#pvwrap').style.setProperty('--s', w / 1280); };
-addEventListener('resize', pvFit); document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => setTimeout(pvFit, 0))); pvFit();
 pv.onload = () => { $('#pvwrap').classList.remove('ld'); pvSend(); };
 async function save() {
   clearTimeout(timer);

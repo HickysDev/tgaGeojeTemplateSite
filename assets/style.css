@@ -385,9 +385,5 @@ p.loading{display:flex;align-items:center;gap:.6rem}
 .menu .btn,.menu .btn.ghost{background:transparent;border-color:transparent;color:var(--ink)}
 .menu .btn.danger,.menu .btn.ghost.danger{color:#b3202e;font-weight:700}
 .menu .btn.danger:hover,.menu .btn.ghost.danger:hover{background:#b3202e;color:#fff}
-/* celular: a prévia roda num palco 1280x720 reduzido, para não cair no layout de tela pequena */
-@media(max-width:700px){
-  .tabs{margin-bottom:0}
-  .pvwrap{height:calc(var(--s,.28)*720px);overflow:hidden;border-radius:10px}
-  .pvwrap iframe{width:1280px;height:720px;aspect-ratio:auto;max-width:none;transform:scale(var(--s,.28));transform-origin:0 0}
-}
+/* celular: sem margem sobrando na barra de baixo */
+@media(max-width:700px){.tabs{margin-bottom:0}}

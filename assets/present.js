@@ -196,6 +196,8 @@ addEventListener('touchend', e => { if (tx == null) return; const d = e.changedT
 // palco 1920x1080 escalado para caber na tela
 function fit() { stage.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth / W, innerHeight / H)})`; }
 addEventListener('resize', fit); fit();
+// prévia dentro de uma aba escondida (celular) nasce com tamanho zero: refaz o layout quando aparece
+if (PV) { let ow = innerWidth; addEventListener('resize', () => { if (innerWidth && ow !== innerWidth) { ow = innerWidth; buildSlides(); idx = Math.min(Math.max(idx, 0), slides.length - 1); step = 0; show(); } }); }
 show();
 if (PV) addEventListener('message', e => {
   if (e.origin !== location.origin || !e.data || !e.data.tgaPreview) return;
