@@ -387,3 +387,9 @@ p.loading{display:flex;align-items:center;gap:.6rem}
 .menu .btn.danger:hover,.menu .btn.ghost.danger:hover{background:#b3202e;color:#fff}
 /* celular: sem margem sobrando na barra de baixo */
 @media(max-width:700px){.tabs{margin-bottom:0}}
+
+body.present,body.present *{-webkit-tap-highlight-color:transparent}
+#close{position:fixed;left:16px;top:16px;width:44px;height:44px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:20px;cursor:pointer;z-index:7;opacity:0;transition:opacity .25s}
+body:hover #close,#close:focus-visible{opacity:.9}
+@media(pointer:coarse){#close{opacity:.75}}
+.pv #close{display:none}

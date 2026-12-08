@@ -13,6 +13,7 @@ $boot = ['title' => $show['title'], 'data' => $sd, 'sample' => show_types()[clea
 <div id="viewport"><div id="stage"></div></div>
 <div id="boot"><i></i></div>
 <div id="progress"></div>
+<button id="close" title="Sair (Esc)" aria-label="Sair da apresentação">✕</button>
 <div id="ctrl">
   <button id="prev" title="Anterior (←)">‹</button><span id="count"></span><button id="next" title="Próximo (→)">›</button>
   <button id="fs" title="Tela cheia (F)">⛶</button>
