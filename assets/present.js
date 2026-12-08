@@ -76,7 +76,7 @@ cats.forEach((cat, i) => {
     const row = el('div', cat.free ? 'free-layer' : 'noms-row');
     if (cat.free) row.style.setProperty('--cw', (cat.cw || 220) + 'px');
     cat.nominees.forEach((n, i) => {
-      const f = el('figure'); f.append(cover(n), el('figcaption', '', n.name));
+      const f = el('figure'); f.append(cover(n), capt(n));
       if (cat.free) { const p = n.pos || gridPos(i, cat.nominees.length); f.style.left = p.x + '%'; f.style.top = p.y + '%'; }
       row.append(f);
     });
@@ -87,7 +87,7 @@ cats.forEach((cat, i) => {
     slides.push({ max: 1, onStep: (node, st) => node.classList.toggle('revealed', st === 1), build: () => {
       const s = el('div', 'slide s-win');
       const q = el('div', 'drum', 'E o vencedor é…');
-      const box = el('div', 'win-box'); box.append(cover(w, 'big'), el('h2', '', w.name), el('div', 'badge', cat.name));
+      const box = el('div', 'win-box'); box.append(cover(w, 'big'), el('h2', '', w.name), ...(w.film ? [el('div', 'film', w.film)] : []), el('div', 'badge', cat.name));
       s.append(q, box); return s;
     } });
   }
@@ -190,6 +190,7 @@ if (!document.documentElement.requestFullscreen) { document.getElementById('fs')
 const rotfs = document.getElementById('rotfs');
 if (rotfs) rotfs.onclick = e => { e.stopPropagation(); const r = document.documentElement.requestFullscreen(); (r && r.then ? r : Promise.resolve()).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {}); };
 const rotEl = document.getElementById('rot'); if (rotEl) rotEl.addEventListener('click', e => e.stopPropagation());
+function capt(n) { const c = el('figcaption', '', n.name); if (n.film) c.append(el('span', 'film', n.film)); return c; }
 let tx = null;
 addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
 addEventListener('touchend', e => { if (tx == null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) (d < 0 ? next : prev)(); tx = null; });

@@ -80,7 +80,7 @@ switch ($_POST['action'] ?? ($in['action'] ?? '')) {
                 usort($films, fn($x, $y) => ($y['vote_count'] ?? 0) <=> ($x['vote_count'] ?? 0));
                 foreach (array_slice($films, 0, 16) as $m) {
                     $u = 'https://image.tmdb.org/t/p/w500' . $m['poster_path'];
-                    if (safe_img($u)) $grids[] = ['url' => $u, 'thumb' => 'https://image.tmdb.org/t/p/w185' . $m['poster_path'], 'kind' => 'poster'];
+                    if (safe_img($u)) $grids[] = ['url' => $u, 'thumb' => 'https://image.tmdb.org/t/p/w185' . $m['poster_path'], 'kind' => 'poster', 'title' => (string)($m['title'] ?? '')];
                 }
             }
             out(['grids' => $grids]);

@@ -140,7 +140,7 @@ function clean_show(array $in): array {
                 ? ['x' => round(max(0, min(100, (float)$p['x'])), 2), 'y' => round(max(0, min(100, (float)$p['y'])), 2)] : null;
             $nom[] = ['name' => mb_substr((string)($n['name'] ?? ''), 0, 120),
                       'gameId' => (int)($n['gameId'] ?? 0),
-                      'img' => safe_img($n['img'] ?? ''), 'pos' => $pos];
+                      'img' => safe_img($n['img'] ?? ''), 'film' => mb_substr((string)($n['film'] ?? ''), 0, 120), 'pos' => $pos];
         }
         $w = $c['winner'] ?? null;
         $out['categories'][] = ['name' => mb_substr((string)($c['name'] ?? ''), 0, 120), 'nominees' => $nom,

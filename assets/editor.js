@@ -165,7 +165,7 @@ function pickCover(nominee, after, add = false) {
   fileIn.onchange = () => {
     const f = fileIn.files[0]; fileIn.value = ''; if (!f) return;
     if (add && !input.value.trim()) { input.focus(); input.placeholder = 'Digite o nome do ' + T.noun + ' antes de enviar a capa'; return; }
-    cropCover(f, path => { if (add) nominee.name = input.value.trim(); nominee.img = path; modal.hidden = true; after(); dirty(); });
+    cropCover(f, path => { if (add) nominee.name = input.value.trim(); nominee.film = ''; nominee.img = path; modal.hidden = true; after(); dirty(); });
   };
   bar.append(mine, fileIn);
 
@@ -174,7 +174,7 @@ function pickCover(nominee, after, add = false) {
     const box = el('div', { className: 'preview' });
     const close = () => box.remove();
     const use = el('button', { type: 'button', className: 'btn gold', textContent: 'Usar esta capa' });
-    use.onclick = () => { nominee.img = g.url; modal.hidden = true; after(); dirty(); };
+    use.onclick = () => { nominee.film = ''; nominee.img = g.url; modal.hidden = true; after(); dirty(); };
     const back = el('button', { type: 'button', className: 'btn', textContent: '← Voltar às capas' });
     back.onclick = close;
     box.onclick = e => { if (e.target === box) close(); };
@@ -205,7 +205,7 @@ function pickCover(nominee, after, add = false) {
         msgp.textContent = 'Montando a capa…'; tiles.style.opacity = .4; tiles.style.pointerEvents = 'none';
         try {
           const path = await composeCover(g.kind === 'photo' ? g.url : x.url, g.kind === 'photo' ? x.url : g.url);
-          nominee.img = path; modal.hidden = true; after(); dirty();
+          nominee.img = path; nominee.film = (g.kind === 'photo' ? x : g).title || ''; modal.hidden = true; after(); dirty();
         } catch (e) { msgp.textContent = e.message; tiles.style.opacity = 1; tiles.style.pointerEvents = ''; }
       };
       return el('div', { className: 'gtile' }, im);

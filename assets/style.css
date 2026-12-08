@@ -393,3 +393,5 @@ body.present,body.present *{-webkit-tap-highlight-color:transparent}
 body:hover #close,#close:focus-visible{opacity:.9}
 @media(pointer:coarse){#close{opacity:.75}}
 .pv #close{display:none}
+.film{display:block;font-size:.62em;opacity:.75;margin-top:.3em;font-style:normal}
+h2+.film{font-size:30px;margin:-8px 0 6px}
