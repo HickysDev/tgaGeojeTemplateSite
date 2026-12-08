@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $pass = (string)($_POST['password'] ?? '');
     if (throttled()) $err = 'Muitas tentativas. Aguarde alguns minutos e tente de novo.';
     elseif (($_POST['action'] ?? '') === 'register') {
-        if (!hash_equals(INVITE_CODE, (string)($_POST['invite'] ?? ''))) { note_fail(); $err = 'Código de convite incorreto.'; }
+        if (!hash_equals(is_file(__DIR__ . '/invite.php') ? (string)(require __DIR__ . '/invite.php') : INVITE_CODE, (string)($_POST['invite'] ?? ''))) { note_fail(); $err = 'Código de convite incorreto.'; }
         elseif (!preg_match('/^[\p{L}0-9_.-]{3,30}$/u', $name)) $err = 'Usuário: 3 a 30 letras, números, ponto, traço ou _.';
         elseif (strlen($pass) < 6) $err = 'A senha precisa de pelo menos 6 caracteres.';
         else {

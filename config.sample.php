@@ -3,7 +3,7 @@
 const STEAMGRIDDB_KEY = 'COLE_SUA_CHAVE_AQUI';
 
 // CÃ³digo que seus amigos precisam digitar para criar a conta (troque!)
-const INVITE_CODE = 'TGA2025';
+const INVITE_CODE = 'TGA2026';
 
 const DB_FILE = __DIR__ . '/data/tga.sqlite';
 
