@@ -82,7 +82,7 @@ addEventListener('keydown', e => {
 // o recorte é gerado no navegador (600x900) e enviado. Chama done(caminho) ao confirmar.
 // Capa de ator/atriz: pôster do filme desfocado ao fundo, foto da pessoa na frente (600x900).
 async function composeCover(photoUrl, posterUrl) {
-  const load = u => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => no(new Error('Não consegui carregar a imagem.')); i.src = u; });
+  const load = u => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => no(new Error('Não consegui carregar a imagem.')); i.src = u + '?cors=1'; }); // o ?cors evita pegar do cache a cópia carregada sem CORS
   const [photo, poster] = await Promise.all([load(photoUrl), load(posterUrl)]);
   const W = 600, H = 900, c = el('canvas', { width: W, height: H }), x = c.getContext('2d');
   const k = Math.max(W / poster.naturalWidth, H / poster.naturalHeight);
