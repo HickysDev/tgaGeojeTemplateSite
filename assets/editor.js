@@ -84,7 +84,7 @@ async function composeCover(photoUrl, posterUrl) {
   const [photo, poster] = await Promise.all([load(photoUrl), load(posterUrl)]);
   const W = 600, H = 900, c = el('canvas', { width: W, height: H }), x = c.getContext('2d');
   const k = Math.max(W / poster.naturalWidth, H / poster.naturalHeight);
-  x.filter = 'blur(3px) brightness(.75)';
+  x.filter = 'brightness(.85)';
   x.drawImage(poster, (W - poster.naturalWidth * k) / 2, (H - poster.naturalHeight * k) / 2, poster.naturalWidth * k, poster.naturalHeight * k);
   x.filter = 'none';
   const pw = 380, ph = Math.round(pw * photo.naturalHeight / photo.naturalWidth), px = (W - pw) / 2, py = H - ph - 60;
