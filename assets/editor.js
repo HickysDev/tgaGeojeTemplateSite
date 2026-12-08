@@ -24,6 +24,8 @@ function dirty() { statusEl.textContent = 'alterações não salvas…'; statusE
 // prévia ao vivo: a miniatura é a própria apresentação (present.php?pv=1) recebendo os dados
 const pv = $('#pv');
 function pvSend() { if (pv.contentWindow) pv.contentWindow.postMessage({ tgaPreview: 1, title: titleEl.value, data }, location.origin); }
+const pvFit = () => { const w = $('#pvwrap').clientWidth; if (w) $('#pvwrap').style.setProperty('--s', w / 1280); };
+addEventListener('resize', pvFit); document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => setTimeout(pvFit, 0))); pvFit();
 pv.onload = () => { $('#pvwrap').classList.remove('ld'); pvSend(); };
 async function save() {
   clearTimeout(timer);
@@ -78,6 +80,28 @@ addEventListener('keydown', e => {
 
 // Capa própria: a pessoa enquadra a imagem num quadro 2:3 (já centralizada), arrastando e dando zoom;
 // o recorte é gerado no navegador (600x900) e enviado. Chama done(caminho) ao confirmar.
+// Capa de ator/atriz: pôster do filme desfocado ao fundo, foto da pessoa na frente (600x900).
+async function composeCover(photoUrl, posterUrl) {
+  const load = u => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => no(new Error('Não consegui carregar a imagem.')); i.src = u; });
+  const [photo, poster] = await Promise.all([load(photoUrl), load(posterUrl)]);
+  const W = 600, H = 900, c = el('canvas', { width: W, height: H }), x = c.getContext('2d');
+  const k = Math.max(W / poster.naturalWidth, H / poster.naturalHeight);
+  x.filter = 'blur(3px) brightness(.75)';
+  x.drawImage(poster, (W - poster.naturalWidth * k) / 2, (H - poster.naturalHeight * k) / 2, poster.naturalWidth * k, poster.naturalHeight * k);
+  x.filter = 'none';
+  const pw = 380, ph = Math.round(pw * photo.naturalHeight / photo.naturalWidth), px = (W - pw) / 2, py = H - ph - 60;
+  x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 30; x.shadowOffsetY = 10;
+  x.fillStyle = '#fff'; x.fillRect(px - 6, py - 6, pw + 12, ph + 12);
+  x.shadowColor = 'transparent'; x.drawImage(photo, px, py, pw, ph);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+  if (!blob) throw new Error('Não foi possível montar a capa.');
+  const fd = new FormData(); fd.append('action', 'upload'); fd.append('file', blob, 'capa.jpg');
+  const res = await fetch('api.php', { method: 'POST', headers: { 'X-CSRF': csrf }, body: fd });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(j.error || 'Erro ' + res.status);
+  return j.path;
+}
+
 function cropCover(file, done) {
   const FW = 280, FH = 420, url = URL.createObjectURL(file);
   const box = el('div', { className: 'preview crop' });
@@ -156,13 +180,41 @@ function pickCover(nominee, after, add = false) {
     const back = el('button', { type: 'button', className: 'btn', textContent: '← Voltar às capas' });
     back.onclick = close;
     box.onclick = e => { if (e.target === box) close(); };
-    box.append(el('img', { src: g.url, alt: '' }), el('div', { className: 'row' }, back, use));
+    const row = el('div', { className: 'row' }, back, use);
+    if (g.kind) { // ator/atriz: foto na frente + capa de filme atrás
+      const mix = el('button', { type: 'button', className: 'btn', textContent: g.kind === 'photo' ? 'Foto na frente de um filme…' : 'Com a foto dela na frente…' });
+      mix.onclick = () => pairPick(g);
+      row.append(mix);
+    }
+    box.append(el('img', { src: g.url, alt: '' }), row);
     modal.querySelector('.card').append(box);
     use.focus();
   }
   const msg = (text, cls = 'muted') => grid.replaceChildren(el('p', { className: cls }, text));
   const wait = text => grid.replaceChildren(el('p', { className: 'muted loading' }, el('span', { className: 'spin' }), text));
 
+  let lastGrids = [];
+  // Escolhe o par: a foto vai na frente, a capa do filme atrás.
+  function pairPick(g) {
+    const want = g.kind === 'photo' ? 'poster' : 'photo';
+    const box = el('div', { className: 'preview' });
+    const msgp = el('p', { className: 'muted', textContent: g.kind === 'photo' ? 'Escolha a capa do filme que vai ficar atrás da foto:' : 'Escolha a foto que vai ficar na frente da capa:' });
+    const back = el('button', { type: 'button', className: 'btn', textContent: '← Voltar' });
+    back.onclick = () => box.remove();
+    const tiles = el('div', { className: 'grids' }, ...lastGrids.filter(x => x.kind === want).map(x => {
+      const im = el('img', { src: x.thumb, alt: '', loading: 'lazy' });
+      im.onclick = async () => {
+        msgp.textContent = 'Montando a capa…'; tiles.style.opacity = .4; tiles.style.pointerEvents = 'none';
+        try {
+          const path = await composeCover(g.kind === 'photo' ? g.url : x.url, g.kind === 'photo' ? x.url : g.url);
+          nominee.img = path; modal.hidden = true; after(); dirty();
+        } catch (e) { msgp.textContent = e.message; tiles.style.opacity = 1; tiles.style.pointerEvents = ''; }
+      };
+      return el('div', { className: 'gtile' }, im);
+    }));
+    box.append(msgp, tiles, el('div', { className: 'row' }, back));
+    modal.querySelector('.card').append(box);
+  }
   async function showGrids(game) {
     nominee.gameId = game.id;
     if (add) nominee.name = game.name.replace(' (ator/atriz)', '');
@@ -171,6 +223,7 @@ function pickCover(nominee, after, add = false) {
     try {
       const { grids } = await api({ action: 'grids', gameId: game.id, source: T.source });
       if (!grids.length) { msg('Nenhuma capa para esse ' + T.noun + '. Escolha outro resultado acima.', 'err'); return false; }
+      lastGrids = grids;
       // Capas já usadas em outras categorias (a deste jogo em edição não conta).
       const used = new Map();
       data.categories.forEach(c => c.nominees.forEach(n => {

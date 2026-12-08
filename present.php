@@ -5,7 +5,7 @@ $s->execute([(string)($_GET['t'] ?? '')]);
 $show = $s->fetch();
 if (!$show) { http_response_code(404); exit('Apresentação não encontrada.'); }
 $sd = json_decode($show['data'], true) ?: [];
-$boot = ['title' => $show['title'], 'data' => $sd, 'sample' => show_types()[clean_type($sd['type'] ?? null)]['sample']];
+$boot = ['title' => $show['title'], 'data' => $sd, 'sample' => show_types()[clean_type($sd['type'] ?? null)]['sample'], 'type' => clean_type($sd['type'] ?? null)];
 ?><!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#3a0d14"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title><?= e($show['title']) ?></title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,700;1,400;1,700<?= implode('', array_map(fn($f) => '&family=' . str_replace(' ', '+', $f), array_diff(array_keys(tga_fonts()), ['Montserrat']))) ?>&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/style.css?v=<?= filemtime(__DIR__ . '/assets/style.css') ?>"></head>

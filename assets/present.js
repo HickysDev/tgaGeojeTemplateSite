@@ -11,8 +11,12 @@ const SAMPLE = [['Dispatch', '33091a1cbb639483231e7bd0a030d6f9.png'], ['Cyberpun
   ['The Witcher 3: Wild Hunt', '4904f82c12cecf6ec070fe77d7e913ce.png'], ['Hades II', 'ac0169aeecebc5576074bb1dce51e382.png'], ['Cuphead', '25dcf1554f13c36b512dfe907acc77d3.png'], ['Red Dead Redemption II', 'a5bff26f8f2adb1ec19661b4c4bc9f86.png'], ['Portal 2', '7668636048c4fbe8df8ffb388679e933.png'],
   ['Disco Elysium', 'e17233dc1c4e3457d5a259c06c7eb502.jpg'], ['Dark Souls III', '9085f5ef67f2f7f0f38e869ffb5016a1.png'], ['DOOM Eternal', '35a53eba9befcf53a42be3f0b22a39c2.png'], ['Resident Evil 4', '46cc597bae1fee3cd19314f32c6cb4f0.png'], ['God of War', '72d0eaa80cc3412fda4a133ca1f884e8.png'],
   ['Sekiro: Shadows Die Twice', '97771715c7dd7daf009feeb60c49915a.png'], ['Terraria', '9ef7f9b81c2532880cfe5cf53f0c906d.png']];
-const pvPicks = SAMPLE.map(g => [Math.random(), g]).sort((a, b) => a[0] - b[0]).slice(0, 5)
-  .map(([, g]) => ({ name: g[0], gameId: 0, img: CDN + g[1], pos: null }));
+const TM = 'https://image.tmdb.org/t/p/w500';
+const SAMPLE_M = [['Oppenheimer', '/dUPQszWoRSE9FucJTbVp2bwEi9G.jpg'], ['Parasita', '/bNGW8zYA91VqTZfV3jnKHPEKKvB.jpg'], ['Tudo em Todo o Lugar ao Mesmo Tempo', '/2dSZQGwijlXvMSyuGe0FSgrXnv0.jpg'], ['Duna: Parte Dois', '/VMy4UGsI2u3f4fALGeCqCdsQBb.jpg'], ['O Poderoso Chefão', '/oJagOzBu9Rdd9BrciseCm3U3MCU.jpg'],
+  ['Pulp Fiction', '/tptjnB2LDbuUWya9Cx5sQtv5hqb.jpg'], ['Interestelar', '/tR1XVa5bxgdh2bRw2u0DzrgkO2l.jpg'], ['Batman: O Cavaleiro das Trevas', '/dutnVGV9ljCZh84bkTE1TVZ4s4Y.jpg'], ['Barbie', '/pP12F7Gutn6CpHYaIPBlDRHlMlk.jpg'], ['A Origem', '/9e3Dz7aCANy5aRUQF745IlNloJ1.jpg'], ['Whiplash', '/2msJb27jMeuA101ox4MuTQK4mDa.jpg']];
+const pvMovies = BOOT.type === 'oscar';
+const pvPicks = (pvMovies ? SAMPLE_M : SAMPLE).map(g => [Math.random(), g]).sort((a, b) => a[0] - b[0]).slice(0, 5)
+  .map(([, g]) => ({ name: g[0], gameId: 0, img: (pvMovies ? TM : CDN) + g[1], pos: null }));
 const pvData = d => ({ year: d.year, theme: d.theme, style: d.style, categories: [{ name: BOOT.sample || 'Melhor Jogo', nominees: pvPicks, winner: 0 }] });
 if (PV) data = pvData(data);
 function applyStyle() {
